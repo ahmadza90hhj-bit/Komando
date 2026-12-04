@@ -6,66 +6,113 @@
 <title>مين الامبوستر؟</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#0f0f0f;color:#fff;text-align:center;padding:20px}
-h1{font-size:32px;margin:10px 0}
-.card{background:#1e1e1e;border-radius:20px;padding:20px;max-width:450px;margin:20px auto}
-input,select{width:100%;padding:15px;border-radius:12px;border:none;font-size:18px;margin:10px 0;text-align:center}
-button{width:100%;padding:16px;border:none;border-radius:14px;background:#e50914;color:#fff;font-size:20px;font-weight:bold;cursor:pointer;margin-top:10px}
-button.green{background:#22c55e}
-button.gray{background:#333}
-.word{font-size:42px;font-weight:900;color:#ffd700;margin:20px 0}
-.imposter{font-size:38px;color:#e50914;font-weight:900}
-.hide{font-size:60px}
+body{margin:0;background:#0f0f0f;color:#fff;text-align:center;padding:15px}
+.card{background:#1e1e1e;border-radius:20px;padding:20px;max-width:480px;margin:15px auto}
+input{width:100%;padding:13px;border-radius:12px;border:none;font-size:17px;margin:7px 0;text-align:center}
+button{width:100%;padding:15px;border:none;border-radius:14px;background:#e50914;color:#fff;font-size:18px;font-weight:bold;cursor:pointer;margin-top:8px}
+button.green{background:#22c55e} button.gray{background:#333} button.cat{background:#2a2a2a;border:2px solid #444}
+button.cat.active{background:#e50914;border-color:#e50914}
+button.vote{background:#2a2a2a;border:2px solid #444}
+.word{font-size:40px;font-weight:900;color:#ffd700;margin:15px 0}
+.imposter{font-size:34px;color:#e50914;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vote-row{background:#2a2a2a;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;font-size:17px}
+.vote-row b{color:#ffd700}
+.result-box{background:#2a2a2a;padding:15px;border-radius:15px;margin-top:15px}
 </style>
 </head>
 <body>
 <h1>🕵️ مين الامبوستر؟</h1>
 <div class="card" id="box"></div>
-
 <script>
-let players=0, current=0, imposterIndex=0, secretWord="";
-const words=["بيتزا","بحر","مدرسة","كرة قدم","موبايل","قطة","سينما","طيارة","قهوة","مستشفى","ملعب","شوكولاتة","جبل","مطعم","سيارة","مكتبة","حديقة","تلفزيون","لعبة","مطار"];
-
+let players=[], current=0, imposterIndex=0, secretWord="", selectedCat="اكل", votes=[], voterIndex=0;
+const data={
+"اكل 🍕":["بيتزا","كشري","برجر","شاورما","ملوخية","محشي","فول","طعمية","مكرونة","مشاوي","سوشي","بان كيك","كنافة","بسبوسة","رز بلبن","فتة","كبسة","مندي"],
+"وظائف 👨‍⚕️":["دكتور","مهندس","مدرس","محامي","طباخ","ظابط","طيار","ممرض","محاسب","سباك","كهربائي","نجار","صيدلي","صحفي","مصور","سواق","حلاق","فلاح"],
+"اماكن 🏖️":["مدرسة","مستشفى","سينما","مطعم","حديقة","مطار","محطة","سوق","جامعة","مكتبة","ملعب","شاطئ","متحف","فندق","قهوة","جيم","مول","مسجد"],
+"حيوانات 🐱":["قطة","كلب","اسد","فيل","حصان","قرد","ارنب","بطة","دجاجة","ثعبان","تمساح","دب","ذئب","نمر","زرافة","غزالة","سمكة","عصفور"],
+"اشياء 🎬":["موبايل","تلفزيون","سيارة","طيارة","ساعة","نضارة","كرسي","باب","شباك","مروحة","تكييف","ثلاجة","غسالة","كمبيوتر","كتاب","قلم","شنطة","كورة"]
+};
 function showSetup(){
+ let cats=Object.keys(data).map(c=>`<button class="cat ${c===selectedCat?'active':''}" onclick="selectCat('${c}')">${c}</button>`).join("");
  document.getElementById("box").innerHTML=`
- <h2>كم عدد اللاعبين؟</h2>
- <input type="number" id="num" value="4" min="3" max="15">
- <button onclick="startGame()">ابدأ اللعبة 🚀</button>
- <p style="color:#aaa">3 لاعبين على الأقل</p>`;
+ <h2>اختار التصنيف</h2><div class="grid">${cats}</div>
+ <h2 style="margin-top:15px">كم عدد اللاعبين؟</h2>
+ <input type="number" id="num" value="4" min="3" max="12">
+ <button onclick="showNames()">كمل .. اكتب الاسماء ➡️</button>`;
 }
-function startGame(){
- players=parseInt(document.getElementById("num").value);
- if(players<3){alert("لازم 3 على الأقل");return;}
- secretWord=words[Math.floor(Math.random()*words.length)];
- imposterIndex=Math.floor(Math.random()*players);
- current=0;
- showPass();
+function selectCat(c){selectedCat=c;showSetup();}
+function showNames(){
+ let n=parseInt(document.getElementById("num").value);
+ if(n<3){alert("لازم 3 على الأقل");return;}
+ let inputs="";
+ for(let i=0;i<n;i++) inputs+=`<input id="p${i}" placeholder="اسم اللاعب ${i+1}">`;
+ document.getElementById("box").innerHTML=`<h2>اكتب اسماء اللاعبين</h2>${inputs}<button onclick="startGame(${n})">ابدأ اللعبة 🚀</button><button class="gray" onclick="showSetup()">رجوع</button>`;
+}
+function startGame(n){
+ players=[];
+ for(let i=0;i<n;i++){let v=document.getElementById("p"+i).value.trim(); if(!v) v="لاعب "+(i+1); players.push(v);}
+ let arr=data[selectedCat];
+ secretWord=arr[Math.floor(Math.random()*arr.length)];
+ imposterIndex=Math.floor(Math.random()*players.length);
+ current=0; votes=[]; voterIndex=0; showPass();
 }
 function showPass(){
  document.getElementById("box").innerHTML=`
- <div class="hide">🙈</div>
- <h2>اللاعب رقم ${current+1}</h2>
- <p>سلم التليفون للاعب رقم ${current+1}</p>
- <p style="color:#aaa">متخليش حد يشوف!</p>
- <button onclick="showWord()">انا اللاعب ${current+1} .. وريني كلمتي</button>`;
+ <div style="font-size:55px">🙈</div><h2>${players[current]}</h2>
+ <p>سلم التليفون لـ <b>${players[current]}</b></p><p style="color:#aaa">التصنيف: ${selectedCat}</p>
+ <button onclick="showWord()">انا ${players[current]} .. وريني كلمتي</button>`;
 }
 function showWord(){
  let isImp=current===imposterIndex;
  document.getElementById("box").innerHTML=`
- <h2>اللاعب ${current+1}</h2>
- ${isImp?`<div class="imposter">انت الامبوستر 😈</div><p>حاول تعرف الكلمة من كلامهم ومتبانش!</p>`:`<div>كلمتك السرية هي:</div><div class="word">${secretWord}</div><p>احفظها كويس!</p>`}
+ <h2>${players[current]}</h2>
+ ${isImp?`<div class="imposter">انت الامبوستر 😈</div><p>التصنيف: ${selectedCat}</p><p>حاول تعرف الكلمة من كلامهم ومتبانش!</p>`:`<div>كلمتك السرية هي:</div><div class="word">${secretWord}</div><p>التصنيف: ${selectedCat}</p>`}
  <button class="gray" onclick="nextPlayer()">خبيت الكلمة .. اللي بعده</button>`;
 }
-function nextPlayer(){
- current++;
- if(current<players) showPass();
- else showStartDiscussion();
-}
-function showStartDiscussion(){
+function nextPlayer(){current++; if(current<players.length) showPass(); else showDiscuss();}
+function showDiscuss(){
  document.getElementById("box").innerHTML=`
- <h2>ابدأوا النقاش! 🗣️</h2>
+ <h2>ابدأوا النقاش! 🗣️</h2><p>التصنيف: <b>${selectedCat}</b></p>
  <p>كل واحد يقول كلمة ليها علاقة بالكلمة السرية</p>
- <p>حاولوا تكشفوا الامبوستر قبل ما يكشفكم</p>
+ <p>اللاعبين: ${players.join(" - ")}</p>
+ <button onclick="showVotePass()">خلصنا .. ابدأ التصويت 🗳️</button>`;
+}
+function showVotePass(){
+ document.getElementById("box").innerHTML=`
+ <div style="font-size:55px">🗳️</div><h2>دور ${players[voterIndex]} في التصويت</h2>
+ <p>سلم التليفون لـ <b>${players[voterIndex]}</b></p>
+ <button onclick="showVote()">انا ${players[voterIndex]} .. عايز اصوت</button>`;
+}
+function showVote(){
+ let btns=players.map((p,i)=> i===voterIndex?"":`<button class="vote" onclick="doVote(${i})">${p}</button>`).join("");
+ document.getElementById("box").innerHTML=`<h2>${players[voterIndex]} .. شايف مين الامبوستر؟</h2><p style="color:#aaa">ماينفعش تصوت على نفسك</p>${btns}`;
+}
+function doVote(target){
+ votes.push({from:players[voterIndex], to:players[target], toIndex:target});
+ voterIndex++;
+ if(voterIndex<players.length) showVotePass();
+ else showResults();
+}
+function showResults(){
+ let counts={};
+ votes.forEach(v=>{counts[v.toIndex]=(counts[v.toIndex]||0)+1});
+ let maxVotes=Math.max(...Object.values(counts));
+ let mostVoted=Object.keys(counts).filter(k=>counts[k]===maxVotes).map(k=>players[k]);
+ let imposterName=players[imposterIndex];
+ let imposterCaught=mostVoted.includes(imposterName);
+ let votesHtml=votes.map(v=>`<div class="vote-row"><span>🗳️ <b>${v.from}</b></span><span>صوت على ➡️ <b>${v.to}</b></span></div>`).join("");
+ let countsHtml=players.map((p,i)=>`<div class="vote-row"><span>${p}</span><b>${counts[i]||0} صوت</b></div>`).join("");
+ document.getElementById("box").innerHTML=`
+ <h2>📊 نتيجة التصويت</h2>
+ <h3>مين صوت على مين؟</h3>${votesHtml}
+ <h3>عدد الاصوات</h3>${countsHtml}
+ <div class="result-box">
+ <h2>${imposterCaught?"🎉 كشفتوا الامبوستر!":"😈 الامبوستر كسب!"}</h2>
+ <p>الامبوستر كان: <b style="color:#e50914;font-size:22px">${imposterName}</b></p>
+ <p>الكلمة السرية كانت: <b style="color:#ffd700;font-size:22px">${secretWord}</b></p>
+ <p>اكتر واحد اتصوت عليه: <b>${mostVoted.join(" و ")}</b> (${maxVotes} صوت)</p>
+ </div>
  <button class="green" onclick="showSetup()">العب تاني 🔄</button>`;
 }
 showSetup();
