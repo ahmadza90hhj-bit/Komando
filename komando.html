@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Komando</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#0f172a;color:white}
+.top{background:#1e293b;padding:15px;text-align:center}
+.top h1{margin:0;color:#38bdf8}
+.box{max-width:650px;margin:15px auto;padding:15px}
+.card{background:#1e293b;padding:20px;border-radius:15px}
+input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #334155;background:#0f172a;color:white;outline:none;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:10px;background:#38bdf8;color:#0f172a;font-weight:bold;font-size:16px;cursor:pointer}
+.gen{background:#22c55e;color:white}
+.copyBtn{background:#f59e0b;color:#0f172a;margin-top:8px}
+.msg{padding:12px 15px;border-radius:12px;margin:10px 0;line-height:1.9;white-space:pre-wrap}
+.me{background:#38bdf8;color:#0f172a;margin-right:30px}
+.ai{background:#334155;margin-left:30px}
+.logout{background:#ef4444;color:white;margin-top:10px}
+.err{color:#f87171;text-align:center;font-weight:bold}
+.ok{color:#4ade80;text-align:center;font-weight:bold}
+.warn{background:#f59e0b;color:#0f172a;padding:12px;border-radius:10px;text-align:center;font-weight:bold;margin:10px 0}
+.passBox{background:#0f172a;border:2px dashed #38bdf8;padding:15px;text-align:center;border-radius:10px;margin:10px 0}
+.passBox b{font-size:24px;letter-spacing:2px;color:#38bdf8;display:block;margin:8px 0;word-break:break-all}
+.check{display:flex;gap:10px;align-items:center;background:#0f172a;padding:10px;border-radius:10px;margin:10px 0}
+.check input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<div class="top"><h1>KOMANDO</h1><p>بيفهمك بأي طريقة تكتب بيها</p></div>
+<div class="box">
+<div id="login" class="card">
+<h2>دخول / تسجيل</h2>
+<p id="msg"></p>
+<input id="name" placeholder="اسمك">
+<input id="email" placeholder="ايميلك">
+<input id="pass" type="text" placeholder="الباسورد">
+<button type="button" id="genBtn" class="gen">🔑 ولّدلي باسورد</button>
+<div class="passBox">باسوردك هو:<b id="genText">--- دوس ولّدلي باسورد ---</b><button type="button" id="copyBtn" class="copyBtn">📋 نسخ الباسورد</button></div>
+<div class="warn">⚠️ يرجى حفظ كلمة السر، بدونها مش هتدخل تاني!</div>
+<label class="check"><input type="checkbox" id="saved"> انا حفظت كلمة السر عندي</label>
+<button type="button" id="loginBtn">دخول / انشاء حساب 🚀</button>
+</div>
+<div id="app" style="display:none" class="card">
+<h2 id="hello">اهلا بيك</h2>
+<p id="userInfo"></p>
+<div id="chat"></div>
+<textarea id="q" rows="2" placeholder="اسأل عن اي حاجة..."></textarea>
+<button type="button" onclick="send()">ابعت 🚀</button>
+<button type="button" class="logout" onclick="logout()">خروج</button>
+</div>
+</div>
+<script>
+window.genPass=function(){var c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';var p='';for(var i=0;i<8;i++)p+=c[Math.floor(Math.random()*c.length)];document.getElementById('pass').value=p;document.getElementById('genText').innerText=p;var m=document.getElementById('msg');m.className='ok';m.innerText='باسوردك اتولد: '+p;};
+window.copyPass=function(){var p=document.getElementById('pass').value;if(!p){alert('دوس ولّدلي باسورد الاول');return;}var done=function(){var m=document.getElementById('msg');m.className='ok';m.innerText='✅ اتنسخ بجد! الباسورد: '+p;};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(done).catch(function(){var ta=document.createElement('textarea');ta.value=p;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){alert('انسخه بنفسك: '+p);}document.body.removeChild(ta);});}else{var ta2=document.createElement('textarea');ta2.value=p;ta2.style.position='fixed';ta2.style.opacity='0';document.body.appendChild(ta2);ta2.select();try{document.execCommand('copy');done();}catch(e){alert('انسخه بنفسك: '+p);}document.body.removeChild(ta2);}};
+window.login=function(){var name=document.getElementById('name').value.trim();var email=document.getElementById('email').value.trim().toLowerCase();var pass=document.getElementById('pass').value;var saved=document.getElementById('saved').checked;var msg=document.getElementById('msg');if(!name||!email||!pass){msg.className='err';msg.innerText='اكتب اسمك وايميلك والباسورد';return;}var users=JSON.parse(localStorage.getItem('komando_users')||'{}');if(!users[email]&&!saved){msg.className='err';msg.innerText='لازم تعلم صح على انك حفظت الباسورد';return;}if(users[email]){if(users[email].pass!==pass){msg.className='err';msg.innerText='الباسورد غلط!';return;}window.currentUser={name:users[email].name,email:email};}else{users[email]={name:name,pass:pass};localStorage.setItem('komando_users',JSON.stringify(users));window.currentUser={name:name,email:email};alert('حسابك اتعمل! باسوردك هو: '+pass);}localStorage.setItem('komando_current',JSON.stringify(window.currentUser));showApp();};
+window.showApp=function(){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';document.getElementById('hello').innerText='اهلا بيك في Komando يا '+window.currentUser.name;document.getElementById('userInfo').innerText='حسابك: '+window.currentUser.email;document.getElementById('chat').innerHTML='<div class="msg ai">اهلا بيك يا '+window.currentUser.name+'! اسألني عن اي حاجة، هفهمك بأي طريقة تكتب بيها.</div>';};
+window.logout=function(){localStorage.removeItem('komando_current');location.reload();};
+
+// ===== اهم حتة: تطبيع الكلام عشان يفهم ة = ه و أ = ا =====
+function norm(s){
+  return s.toLowerCase()
+    .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[\?\؟\.\,\:\!]/g,' ').replace(/\s+/g,' ').trim();
+}
+function smartOffline(q){
+  var t=norm(q);
+  var has=function(){ for(var i=0;i<arguments.length;i++){ if(t.includes(norm(arguments[i]))) return true; } return false; };
+  if(has('شكرا','شكر')) return 'العفو يا صاحبي ❤️ اي وقت، عايز اشرحلك ايه تاني؟';
+  if(has('سلام','ازيك','عامل ايه','اهلا','هاي')) return 'اهلا بيك يا صاحبي 😍 انا كويس، انت عامل ايه؟ عايز تسألني في ايه؟';
+  if(has('مين انت','اسمك ايه')) return 'انا Komando، مساعدك في التجارة واي حاجة في العالم.';
+  // المحاسبة المالية - بأي صيغة: ما هي، تعريف، ايه هي، اشرحلي
+  if(has('محاسبه','محاسبة')){
+    if(has('تعريف','ما هي','ماهي','ايه هي','ايه هو','يعني ايه','عرف')){
+      return '📚 تعريف المحاسبة المالية:\n\nالمحاسبة المالية هي علم وفن تسجيل وتبويب وتلخيص العمليات المالية للشركة، عشان نعرف نتيجة اعمالها ومركزها المالي.\n\nببساطة: هي اللي بتقولنا الشركة كسبت كام وخسرت كام، وعندها ايه وعليها ايه.\n\nوظيفتها:\n1- تسجيل كل العمليات: بيع، شراء، مصروفات\n2- عمل قيد اليومية ودفتر الاستاذ وميزان المراجعة\n3- عمل القوائم المالية: قائمة الدخل والميزانية\n\nمثال: لو شركة باعت بضاعة بـ 50000 وصرفت 30000، المحاسبة بتقولنا انها كسبت 20000.\n\nعايز اشرحلك قيد اليومية ولا قائمة الدخل؟';
+    }
+    return '📚 مبادئ المحاسبة المالية:\n\nالمعادلة: الاصول = الخصوم + حقوق الملكية\n\nقيد اليومية: اي عملية ليها مدين ودائن.\nمثال: اشترينا بضاعة بـ 10000 نقدا:\nمن حـ / المشتريات 10000\nالى حـ / الخزينة 10000\n\nعايز تعريف المحاسبة ولا قيد اليومية ولا قائمة الدخل؟';
+  }
+  if(has('قانون','عقد')) return '📚 مبادئ القانون:\nالقانون هو قواعد عامة وملزمة بتنظم علاقات الناس.\nالعقد = اتفاق بين طرفين، لازم فيه تراضي + محل + سبب مشروع.\nمثال: اشتريت موبايل = عقد بيع.\nعايز اشرحلك العقد ولا الالتزام؟';
+  if(has('اداره','ادارة','اعمال')) return '📚 مبادئ ادارة الاعمال:\nالادارة 4 وظائف: تخطيط، تنظيم، قيادة، رقابة.\nالتخطيط: تحدد هدفك. التنظيم: توزع الشغل. القيادة: تحفز الناس. الرقابة: تتأكد الشغل صح.\nعايز اشرحلك اي وظيفة؟';
+  if(has('حاسب','كمبيوتر','اكسيل','وورد')) return '💻 مبادئ الحاسب الالي:\nهاردوير: شاشة، كيبورد، CPU\nسوفتوير: ويندوز، اوفيس\nالاكسيل: جداول وحسابات، اهم دالة =SUM\nعايز اشرحلك الاكسيل ولا الوورد؟';
+  if(has('قوائم','قائمه الدخل','ميزانيه','ميزانية')) return '📚 قوائم وتقارير مالية:\nقائمة الدخل: الايرادات - المصروفات = صافي الربح\nالميزانية: الاصول = الخصوم + حقوق الملكية\nعايز اشرحلك قائمة الدخل ولا الميزانية؟';
+  if(has('اقتصاد')) return '📈 اقتصاد: العرض والطلب بيحددوا السعر. لو الطلب زاد السعر بيزيد، لو العرض زاد السعر بيقل. عايز اشرحلك العرض والطلب؟';
+  return 'تمام فهمتك، انت بتسأل عن: "'+q+'"\n\nانا هجاوبك: ده موضوع مهم، اكتبلي عايز تعريف ولا شرح ولا مثال؟\nمثلا اكتب: تعريف المحاسبة المالية، او اشرحلي قيد اليومية، وانا هديك شرح كامل.';
+}
+window.send=async function(){
+  var inp=document.getElementById('q'); var text=inp.value.trim(); if(!text) return;
+  var chat=document.getElementById('chat'); chat.innerHTML+='<div class="msg me">'+text+'</div>'; inp.value='';
+  var load=document.createElement('div'); load.className='msg ai'; load.innerText='بفكر...'; chat.appendChild(load);
+  // 1- جرب سيرفر openai - مش عليه ضغط زي classic
+  try{
+    var prompt='انت Komando، استاذ مصري شاطر، جاوب بالمصري وببساطة وبالتفصيل وبأمثلة محلولة. سؤال الطالب: '+text;
+    var r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai');
+    var a=await r.text();
+    if(a && a.length>10 && !a.includes('SERVICE_UNAVAILABLE') && !a.includes('Pollinations API key') && !a.includes('status')){ load.innerText=a; return; }
+    throw new Error('down');
+  }catch(e1){
+    try{
+      var res=await fetch('https://ai.hackclub.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3-32b',messages:[{role:'system',content:'انت Komando، استاذ مصري شاطر، جاوب بالمصري وببساطة وبالتفصيل. لو حد قال شكرا قوله العفو.'},{role:'user',content:text}]})});
+      var d=await res.json();
+      var ans=d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if(ans && ans.length>5){ load.innerText=ans; return; }
+      throw new Error('no ans');
+    }catch(e2){
+      load.innerText=smartOffline(text);
+    }
+  }
+};
+document.getElementById('genBtn').addEventListener('click', window.genPass);
+document.getElementById('copyBtn').addEventListener('click', window.copyPass);
+document.getElementById('loginBtn').addEventListener('click', window.login);
+var cur=JSON.parse(localStorage.getItem('komando_current')||'null');
+if(cur){ window.currentUser=cur; showApp(); }
+</script>
+</body>
+</html>
