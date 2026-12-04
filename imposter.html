@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مين الامبوستر؟</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#0f0f0f;color:#fff;text-align:center;padding:20px}
+h1{font-size:32px;margin:10px 0}
+.card{background:#1e1e1e;border-radius:20px;padding:20px;max-width:450px;margin:20px auto}
+input,select{width:100%;padding:15px;border-radius:12px;border:none;font-size:18px;margin:10px 0;text-align:center}
+button{width:100%;padding:16px;border:none;border-radius:14px;background:#e50914;color:#fff;font-size:20px;font-weight:bold;cursor:pointer;margin-top:10px}
+button.green{background:#22c55e}
+button.gray{background:#333}
+.word{font-size:42px;font-weight:900;color:#ffd700;margin:20px 0}
+.imposter{font-size:38px;color:#e50914;font-weight:900}
+.hide{font-size:60px}
+</style>
+</head>
+<body>
+<h1>🕵️ مين الامبوستر؟</h1>
+<div class="card" id="box"></div>
+
+<script>
+let players=0, current=0, imposterIndex=0, secretWord="";
+const words=["بيتزا","بحر","مدرسة","كرة قدم","موبايل","قطة","سينما","طيارة","قهوة","مستشفى","ملعب","شوكولاتة","جبل","مطعم","سيارة","مكتبة","حديقة","تلفزيون","لعبة","مطار"];
+
+function showSetup(){
+ document.getElementById("box").innerHTML=`
+ <h2>كم عدد اللاعبين؟</h2>
+ <input type="number" id="num" value="4" min="3" max="15">
+ <button onclick="startGame()">ابدأ اللعبة 🚀</button>
+ <p style="color:#aaa">3 لاعبين على الأقل</p>`;
+}
+function startGame(){
+ players=parseInt(document.getElementById("num").value);
+ if(players<3){alert("لازم 3 على الأقل");return;}
+ secretWord=words[Math.floor(Math.random()*words.length)];
+ imposterIndex=Math.floor(Math.random()*players);
+ current=0;
+ showPass();
+}
+function showPass(){
+ document.getElementById("box").innerHTML=`
+ <div class="hide">🙈</div>
+ <h2>اللاعب رقم ${current+1}</h2>
+ <p>سلم التليفون للاعب رقم ${current+1}</p>
+ <p style="color:#aaa">متخليش حد يشوف!</p>
+ <button onclick="showWord()">انا اللاعب ${current+1} .. وريني كلمتي</button>`;
+}
+function showWord(){
+ let isImp=current===imposterIndex;
+ document.getElementById("box").innerHTML=`
+ <h2>اللاعب ${current+1}</h2>
+ ${isImp?`<div class="imposter">انت الامبوستر 😈</div><p>حاول تعرف الكلمة من كلامهم ومتبانش!</p>`:`<div>كلمتك السرية هي:</div><div class="word">${secretWord}</div><p>احفظها كويس!</p>`}
+ <button class="gray" onclick="nextPlayer()">خبيت الكلمة .. اللي بعده</button>`;
+}
+function nextPlayer(){
+ current++;
+ if(current<players) showPass();
+ else showStartDiscussion();
+}
+function showStartDiscussion(){
+ document.getElementById("box").innerHTML=`
+ <h2>ابدأوا النقاش! 🗣️</h2>
+ <p>كل واحد يقول كلمة ليها علاقة بالكلمة السرية</p>
+ <p>حاولوا تكشفوا الامبوستر قبل ما يكشفكم</p>
+ <button class="green" onclick="showSetup()">العب تاني 🔄</button>`;
+}
+showSetup();
+</script>
+</body>
+</html>
